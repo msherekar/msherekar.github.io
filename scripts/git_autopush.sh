@@ -28,6 +28,8 @@ Options:
   -1, --once             Do one check-and-commit pass, then exit (for cron/hooks)
   -n, --dry-run          Show what would be committed; do not commit or push
       --no-push          Commit locally but never push
+      --allow-main       Also commit and push on main/master. Where main is
+                         deployed, every push goes live.
   -l, --log FILE         Also append output to FILE
   -h, --help             Show this help
 
@@ -45,7 +47,7 @@ Notes:
   * __pycache__ and *.pyc are always excluded.
   * Respects .gitignore (it uses `git status` as its change signal).
   * Only one instance can run per repo (lock directory in .git/).
-  * Never commits or pushes on main or master. Use a draft branch.
+  * Does not commit or push on main or master unless --allow-main is given.
   * Works with the stock macOS tools (Bash 3.2) and with GNU/Linux.
   * On a rejected push it tries `git pull --rebase --autostash` once, then
     retries. If that fails it logs and keeps waiting rather than forcing.
@@ -63,6 +65,7 @@ PREFIX_SET=0
 DRY_RUN=0
 ONCE=0
 DO_PUSH=1
+ALLOW_MAIN=0
 LOG_FILE=""
 WATCH_PATHS=()
 
@@ -101,6 +104,7 @@ parse_args() {
       -1|--once)     ONCE=1; shift ;;
       -n|--dry-run)  DRY_RUN=1; shift ;;
       --no-push)     DO_PUSH=0; shift ;;
+      --allow-main)  ALLOW_MAIN=1; shift ;;
       *)             usage; die "unknown option: $1" ;;
     esac
   done
@@ -144,7 +148,7 @@ snapshot() {
 }
 
 is_protected() {
-  [[ "$1" == "main" || "$1" == "master" ]]
+  [[ $ALLOW_MAIN -eq 0 ]] && [[ "$1" == "main" || "$1" == "master" ]]
 }
 
 # Size and modification time per file; GNU and BSD (macOS) stat differ.
@@ -336,7 +340,7 @@ main() {
   branch="$(current_branch)"
   [[ -z "$branch" ]] && die "detached HEAD — refusing to auto-commit."
 
-  is_protected "$branch" && die "on '$branch' — switch to a draft branch first."
+  is_protected "$branch" && die "on '$branch' — switch to a draft branch, or pass --allow-main."
   acquire_lock
 
   if [[ $ONCE -eq 1 ]]; then
