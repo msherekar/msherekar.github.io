@@ -44,7 +44,9 @@ Examples:
 Notes:
   * __pycache__ and *.pyc are always excluded.
   * Respects .gitignore (it uses `git status` as its change signal).
-  * Only one instance can run per repo (lock file in .git/).
+  * Only one instance can run per repo (lock directory in .git/).
+  * Never commits or pushes on main or master. Use a draft branch.
+  * Works with the stock macOS tools (Bash 3.2) and with GNU/Linux.
   * On a rejected push it tries `git pull --rebase --autostash` once, then
     retries. If that fails it logs and keeps waiting rather than forcing.
 EOF
@@ -141,13 +143,41 @@ snapshot() {
   git status --porcelain -uall -- "${WATCH_PATHS[@]}" "${EXCLUDES[@]}"
 }
 
+is_protected() {
+  [[ "$1" == "main" || "$1" == "master" ]]
+}
+
+# Size and modification time per file; GNU and BSD (macOS) stat differ.
+file_stamps() {
+  if stat --version >/dev/null 2>&1; then
+    xargs -0 stat -c '%n %s %y' --
+  else
+    xargs -0 stat -f '%N %z %Fm' --
+  fi
+}
+
+# One watcher per repo. mkdir is atomic everywhere; macOS has no flock.
+# A lock left behind by a dead process is taken over.
+acquire_lock() {
+  LOCK_DIR="$(git rev-parse --git-dir)/autopush.lock.d"
+  local pid=""
+  if ! mkdir "$LOCK_DIR" 2>/dev/null; then
+    pid="$(cat "$LOCK_DIR/pid" 2>/dev/null || true)"
+    if [[ -z "$pid" ]] || kill -0 "$pid" 2>/dev/null; then
+      die "another git_autopush.sh is already running (if not, delete $LOCK_DIR)."
+    fi
+  fi
+  echo "$$" >"$LOCK_DIR/pid"
+  trap 'rm -f "$LOCK_DIR/pid"; rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
+}
+
 # Status alone does not change when an already-modified file is edited again, so
 # the quiet timer also compares each changed file's size and modification time.
 fingerprint() {
   snapshot
   git ls-files -z --modified --others --exclude-standard \
       -- "${WATCH_PATHS[@]}" "${EXCLUDES[@]}" 2>/dev/null \
-    | xargs -0 -r stat -c '%n %s %y' -- 2>/dev/null || true
+    | file_stamps 2>/dev/null || true
 }
 
 # Turn porcelain lines into a list of paths (handling `R old -> new` renames).
@@ -189,7 +219,7 @@ describe_message() {
   [[ $USE_AI -eq 1 ]] && args+=(--ai)
   [[ $PREFIX_SET -eq 1 ]] && args+=(--prefix "$PREFIX")
   errfile="$(mktemp)" || return 1
-  out="$(bash "$SCRIPT_DIR/git_message.sh" "${args[@]}" "$@" 2>"$errfile")" || status=$?
+  out="$(bash "$SCRIPT_DIR/git_message.sh" ${args[@]+"${args[@]}"} "$@" 2>"$errfile")" || status=$?
   while IFS= read -r l; do
     [[ -n "$l" ]] && log "  $l" >&2
   done <"$errfile"
@@ -229,8 +259,15 @@ push_current_branch() {
 
 commit_and_push() {
   local snap="$1"
-  local files=()
-  mapfile -t files < <(printf '%s\n' "$snap" | changed_files)
+  local files=() file
+  # The branch can be switched while the watcher is running.
+  if is_protected "$(current_branch)"; then
+    log "On a protected branch; not committing."
+    return 0
+  fi
+  while IFS= read -r file; do
+    files+=("$file")
+  done < <(printf '%s\n' "$snap" | changed_files)
   [[ ${#files[@]} -eq 0 ]] && return 0
 
   local message
@@ -290,7 +327,7 @@ main() {
   parse_args "$@"
   # Resolve before require_git_repo changes directory.
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-  [[ -n "$LOG_FILE" ]] && LOG_FILE="$(realpath -m "$LOG_FILE")"
+  [[ -n "$LOG_FILE" && "$LOG_FILE" != /* ]] && LOG_FILE="$PWD/$LOG_FILE"
   require_git_repo
 
   [[ -n "$LOG_FILE" ]] && touch "$LOG_FILE"
@@ -299,10 +336,8 @@ main() {
   branch="$(current_branch)"
   [[ -z "$branch" ]] && die "detached HEAD — refusing to auto-commit."
 
-  # One watcher per repo, or two instances race on the index.
-  local lock="$(git rev-parse --git-dir)/autopush.lock"
-  exec 9>"$lock"
-  flock -n 9 || die "another git_autopush.sh is already running for this repo."
+  is_protected "$branch" && die "on '$branch' — switch to a draft branch first."
+  acquire_lock
 
   if [[ $ONCE -eq 1 ]]; then
     local busy
