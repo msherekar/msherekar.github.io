@@ -1,0 +1,158 @@
+---
+import Base from '../layouts/Base.astro';
+import SequenceDivider from '../components/SequenceDivider.astro';
+import { site, socials } from '../site';
+---
+
+<Base
+  title="Contact"
+  description="Get in touch about protein design, machine learning for biology, roles, collaborations, or consulting."
+>
+  <section class="section wrap-narrow">
+    <header class="page-head">
+      <p class="eyebrow">Contact</p>
+      <h1>Get in touch</h1>
+      <p class="lede">
+        The fastest way to reach me is email. I read everything, and I reply to anything
+        that is not a template.
+      </p>
+    </header>
+
+    <a class="email" href={`mailto:${site.email}`}>{site.email}</a>
+
+    <ul class="links">
+      {
+        socials.map((s) => (
+          <li>
+            <a href={s.href} rel="me noopener" target="_blank">
+              <span class="label">{s.label}</span>
+              <span class="handle mono">{s.handle}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <SequenceDivider length={300} offset={70} />
+
+  <section class="section wrap-narrow">
+    <h2>What I am interested in</h2>
+
+    <div class="interests">
+      <article class="card">
+        <h3>Roles</h3>
+        <p>
+          Protein design, AI for biology, and computational biology positions where the
+          biochemistry actually informs the modelling rather than sitting next to it.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Collaborations</h3>
+        <p>
+          Especially anything involving protein language models, structure-function
+          prediction, or problems where an experimentalist's read on the data would
+          change the approach.
+        </p>
+      </article>
+
+      <article class="card">
+        <h3>Consulting</h3>
+        <p>
+          Available for shorter engagements — evaluating whether an ML approach suits a
+          biological problem, building analysis pipelines, or translating between
+          research and engineering teams.
+        </p>
+      </article>
+    </div>
+
+    <p class="cv-line">
+      My résumé is <a href={site.cv}>here as a PDF</a>.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    margin-block-end: var(--space-m);
+  }
+
+  h1 {
+    font-size: var(--step-4);
+    margin-block: var(--space-2xs) var(--space-s);
+  }
+
+  .email {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    text-decoration: none;
+    background: var(--spectrum-ramp);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-block-end: var(--space-l);
+    word-break: break-word;
+  }
+
+  .email:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--spec-2);
+  }
+
+  .links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-block-start: 1px solid var(--rule-soft);
+  }
+
+  .links a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: var(--space-s);
+    border-block-end: 1px solid var(--rule-soft);
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .links a:hover .label {
+    color: var(--accent);
+  }
+
+  .label {
+    font-size: var(--step-0);
+    font-weight: 500;
+  }
+
+  h2 {
+    font-size: var(--step-2);
+    margin-block-end: var(--space-m);
+  }
+
+  .interests {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-s);
+  }
+
+  .interests h3 {
+    font-size: var(--step-0);
+    margin-block-end: 0.4rem;
+  }
+
+  .interests p {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+
+  .cv-line {
+    margin-block-start: var(--space-l);
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+</style>

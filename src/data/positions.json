@@ -1,0 +1,61 @@
+[
+  {
+    "id": "x10e",
+    "role": "Bioinformatics & Machine Learning Engineer",
+    "org": "X10e",
+    "start": "2025",
+    "end": "Present",
+    "axis": "dry",
+    "description": "Building ML models and bioinformatics tooling for gene regulation, and acting as the translation layer between the biologists and the ML engineers.",
+    "highlights": [
+      "Curate RNA-seq datasets and train models to predict gene regulation",
+      "Build scripts and tools for bioinformatic data analysis",
+      "Explain biology to ML engineers and machine learning to biologists"
+    ]
+  },
+  {
+    "id": "fda-orise",
+    "role": "ORISE Research Fellow",
+    "org": "U.S. Food and Drug Administration",
+    "orgNote": "Silver Spring, MD",
+    "start": "2024",
+    "end": "2024",
+    "axis": "dry",
+    "description": "Addressed class imbalance in mammography datasets used to train, develop, and evaluate CNN algorithms for medical imaging.",
+    "highlights": [
+      "Engineered preprocessing pipelines integrating real and synthetic mammography datasets to improve CNN robustness and generalization",
+      "Ran transfer-learning experiments with ConvNeXtV1 using image augmentation, weighted sampling, and cost-sensitive learning",
+      "Tuned and evaluated models with ROC-AUC, confusion matrices, and uncertainty analysis, with documentation for reproducibility"
+    ]
+  },
+  {
+    "id": "frederick-national-lab",
+    "role": "Protein Biochemist",
+    "org": "Frederick National Laboratory for Cancer Research",
+    "orgNote": "NCI RAS Initiative / Protein Expression Laboratory",
+    "start": "2018",
+    "end": "2024",
+    "axis": "wet",
+    "description": "Expression, purification, and biophysical characterization of cancer-relevant proteins at production scale, including the work that established neurofibromin as a constitutive high-affinity dimer.",
+    "highlights": [
+      "First author on the J Biol Chem study resolving the oligomeric state of the NF1 tumor suppressor",
+      "Analytical ultracentrifugation, small-angle neutron and X-ray scattering, and electron microscopy on full-length NF1",
+      "Contributed to systematic evaluation of Vibrio natriegens as a recombinant protein production host"
+    ]
+  },
+  {
+    "id": "texas-am-sacchettini",
+    "role": "Research Associate, Structural Biology",
+    "org": "Texas A&M University",
+    "orgNote": "Sacchettini Laboratory, College Station, TX",
+    "start": "2010",
+    "end": "2018",
+    "axis": "wet",
+    "description": "Structure determination by X-ray crystallography on antibacterial targets — from construct design and expression through crystallization, phasing, refinement, and deposition.",
+    "highlights": [
+      "Co-depositor on four PDB entries across two structural studies",
+      "Apo and inhibitor-bound structures of M. tuberculosis AccD6, a mycolic acid biosynthesis target",
+      "Native and selenomethionine structures of the R2-type pyocin tail fiber, revealing a lectin-fold receptor-binding domain"
+    ]
+  }
+]

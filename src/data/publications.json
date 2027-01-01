@@ -1,0 +1,94 @@
+[
+  {
+    "id": "nf1-dimer-2020",
+    "title": "Biochemical and structural analyses reveal that the tumor suppressor neurofibromin (NF1) forms a high-affinity dimer",
+    "authors": [
+      "Sherekar M", "Han SW", "Ghirlando R", "Messing S", "Drew M", "Rabara D",
+      "Waybright T", "Juneja P", "O'Neill H", "Stanley CB", "Bhowmik D",
+      "Ramanathan A", "Subramaniam S", "Nissley DV", "Gillette W", "McCormick F", "Esposito D"
+    ],
+    "journal": "J Biol Chem",
+    "journalFull": "The Journal of Biological Chemistry",
+    "year": 2020,
+    "volume": "295",
+    "pages": "1105-1119",
+    "pmid": "31836666",
+    "doi": "10.1074/jbc.RA119.010934",
+    "firstAuthor": true,
+    "role": "First author",
+    "summary": "Neurofibromin is the RasGAP lost in neurofibromatosis type 1, and its oligomeric state was unresolved. Combining analytical ultracentrifugation, small-angle neutron and X-ray scattering, and electron microscopy, this work established that full-length NF1 is a constitutive high-affinity dimer — reframing how the tumor suppressor is understood and produced for structural study.",
+    "structures": []
+  },
+  {
+    "id": "pyocin-tail-fiber-2019",
+    "title": "R pyocin tail fiber structure reveals a receptor-binding domain with a lectin fold",
+    "authors": ["Salazar AJ", "Sherekar M", "Tsai J", "Sacchettini JC"],
+    "journal": "PLoS One",
+    "journalFull": "PLoS One",
+    "year": 2019,
+    "volume": "14",
+    "pages": "e0211432",
+    "pmid": "30721244",
+    "doi": "10.1371/journal.pone.0211432",
+    "firstAuthor": false,
+    "role": "Co-author; co-depositor of both crystal structures",
+    "summary": "R-type pyocins are phage-tail-like bacteriocins that kill Pseudomonas aeruginosa strain-specifically, and that specificity lives in the tail fiber. Crystal structures of the N-truncated R2 tail fiber revealed an elongated helical trimer whose distal foot domain adopts a jellyroll lectin fold — the receptor-binding module that determines which strains a pyocin can kill, and the handle for engineering targeted antibacterials.",
+    "structures": ["6CU2", "6CT8"]
+  },
+  {
+    "id": "vibrio-natriegens-2024",
+    "title": "Producing recombinant proteins in Vibrio natriegens",
+    "authors": [
+      "Smith M", "Hernández JS", "Messing S", "Ramakrishnan N", "Higgins B", "Mehalko J",
+      "Perkins S", "Wall VE", "Grose C", "Frank PH", "Cregger J", "Le PV", "Johnson A",
+      "Sherekar M", "Pagonis M", "Drew M", "Hong M", "Widmeyer SRT", "Denson JP", "Snead K",
+      "Poon I", "Waybright T", "Champagne A", "Esposito D", "Jones J", "Taylor T", "Gillette W"
+    ],
+    "journal": "Microb Cell Fact",
+    "journalFull": "Microbial Cell Factories",
+    "year": 2024,
+    "volume": "23",
+    "pages": "208",
+    "pmid": "39049057",
+    "doi": "10.1186/s12934-024-02455-5",
+    "firstAuthor": false,
+    "role": "Co-author",
+    "summary": "A systematic evaluation of Vibrio natriegens — the fastest-growing known bacterium — as a production host for recombinant proteins, benchmarked against E. coli across a large panel of targets to establish where the faster organism actually wins.",
+    "structures": []
+  },
+  {
+    "id": "accd6-2014",
+    "title": "Structure, activity, and inhibition of the carboxyltransferase β-subunit of acetyl coenzyme A carboxylase (AccD6) from Mycobacterium tuberculosis",
+    "authors": ["Reddy MC", "Breda A", "Bruning JB", "Sherekar M", "Valluru S", "Thurman C", "Ehrenfeld H", "Sacchettini JC"],
+    "journal": "Antimicrob Agents Chemother",
+    "journalFull": "Antimicrobial Agents and Chemotherapy",
+    "year": 2014,
+    "volume": "58",
+    "pages": "6122-32",
+    "pmid": "25092705",
+    "doi": "10.1128/AAC.02574-13",
+    "firstAuthor": false,
+    "role": "Co-author; co-depositor of both crystal structures",
+    "summary": "AccD6 sits in the mycolic acid biosynthesis pathway that M. tuberculosis depends on, making it an antitubercular target. Apo and haloxyfop-bound crystal structures, paired with kinetics and inhibition data, defined the active site and showed how a herbicide-class inhibitor engages it.",
+    "structures": ["4G2R", "4FB8"]
+  },
+  {
+    "id": "masld-bmd-2026",
+    "title": "Metabolic dysfunction-associated steatotic liver disease and bone mineral density in type 2 diabetes mellitus: insights from a single-center cross-sectional study in North India",
+    "authors": [
+      "Sudhakar D", "Rajotiya S", "Debnath S", "Jain N", "Sherekar M", "Mishra S",
+      "Singh AK", "Singh M", "Munshi A", "Nathiya D", "Tomar BS"
+    ],
+    "journal": "Front Endocrinol (Lausanne)",
+    "journalFull": "Frontiers in Endocrinology",
+    "year": 2026,
+    "volume": "17",
+    "pages": "1758966",
+    "pmid": "41847456",
+    "doi": "10.3389/fendo.2026.1758966",
+    "firstAuthor": false,
+    "role": "Co-author",
+    "summary": "A cross-sectional clinical study examining how metabolic dysfunction-associated steatotic liver disease relates to bone mineral density in patients with type 2 diabetes.",
+    "structures": []
+  }
+]

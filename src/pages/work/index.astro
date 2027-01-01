@@ -1,0 +1,214 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import SequenceDivider from '../../components/SequenceDivider.astro';
+
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.axis - b.data.axis,
+);
+
+const band = (axis: number) => (axis <= 25 ? 'wet' : axis >= 75 ? 'dry' : 'both');
+
+const counts = {
+  all: projects.length,
+  wet: projects.filter((p) => band(p.data.axis) === 'wet').length,
+  both: projects.filter((p) => band(p.data.axis) === 'both').length,
+  dry: projects.filter((p) => band(p.data.axis) === 'dry').length,
+};
+
+const filters = [
+  { key: 'all', label: 'Everything', count: counts.all },
+  { key: 'wet', label: 'Bench', count: counts.wet },
+  { key: 'both', label: 'Both', count: counts.both },
+  { key: 'dry', label: 'Computational', count: counts.dry },
+] as const;
+---
+
+<Base
+  title="Work"
+  description="Projects spanning protein crystallography and biochemistry through to protein language models, metabolic modelling, and ML infrastructure."
+>
+  <section class="section wrap">
+    <header class="page-head">
+      <p class="eyebrow">Work</p>
+      <h1>Projects</h1>
+      <p class="lede">
+        Everything here is placed on one axis: how much of it happened at a bench and
+        how much at a keyboard. The spread is the point.
+      </p>
+    </header>
+
+    <div class="scale" aria-hidden="true">
+      <span class="mono">Wet lab</span>
+      <div class="scale-track"></div>
+      <span class="mono">Computational</span>
+    </div>
+
+    <div class="filters" role="group" aria-label="Filter projects by where the work happened">
+      {
+        filters.map((f) => (
+          <button
+            type="button"
+            class="filter"
+            data-filter={f.key}
+            aria-pressed={f.key === 'all' ? 'true' : 'false'}
+          >
+            {f.label} <span class="count">{f.count}</span>
+          </button>
+        ))
+      }
+    </div>
+
+    <p class="result-count mono" role="status" id="result-count">
+      Showing all {counts.all} projects
+    </p>
+
+    <div class="grid" id="project-grid">
+      {
+        projects.map((project) => (
+          <div class="cell" data-band={band(project.data.axis)}>
+            <ProjectCard project={project} headingLevel={2} />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <SequenceDivider length={300} offset={41} />
+
+  <section class="section wrap">
+    <p class="footnote">
+      Code for most of the computational work is on
+      <a href="https://github.com/msherekar" rel="noopener" target="_blank">GitHub</a>. The
+      bench work is in the <a href="/publications">publications</a> and the Protein Data Bank.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .page-head {
+    max-width: var(--measure);
+    margin-block-end: var(--space-l);
+  }
+
+  h1 {
+    font-size: var(--step-4);
+    margin-block: var(--space-2xs) var(--space-s);
+  }
+
+  .scale {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-end: var(--space-m);
+  }
+
+  .scale-track {
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(
+      90deg,
+      var(--spec-c) 0%,
+      var(--spec-3) 28%,
+      var(--spec-2) 52%,
+      var(--spec-1) 76%,
+      var(--spec-n) 100%
+    );
+    opacity: 0.55;
+  }
+
+  .scale .mono {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-block-end: var(--space-s);
+  }
+
+  .filter {
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: var(--step--1);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      background var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease),
+      color var(--dur-fast) var(--ease);
+  }
+
+  .filter:hover {
+    border-color: var(--rule-strong);
+    color: var(--ink);
+  }
+
+  .filter[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .count {
+    opacity: 0.55;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+  }
+
+  .result-count {
+    margin-block-end: var(--space-m);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+    gap: var(--space-s);
+  }
+
+  .cell[hidden] {
+    display: none;
+  }
+
+  .footnote {
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+    max-width: var(--measure);
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter');
+  const cells = document.querySelectorAll<HTMLElement>('#project-grid .cell');
+  const status = document.getElementById('result-count');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter ?? 'all';
+
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+
+      let shown = 0;
+      cells.forEach((cell) => {
+        const match = filter === 'all' || cell.dataset.band === filter;
+        cell.hidden = !match;
+        if (match) shown++;
+      });
+
+      if (status) {
+        status.textContent =
+          filter === 'all'
+            ? `Showing all ${shown} projects`
+            : `Showing ${shown} ${shown === 1 ? 'project' : 'projects'}`;
+      }
+    });
+  });
+</script>

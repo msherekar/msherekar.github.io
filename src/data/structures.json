@@ -1,0 +1,46 @@
+[
+  {
+    "id": "6CU2",
+    "title": "N-truncated R2-type pyocin tail fiber",
+    "method": "X-ray diffraction",
+    "resolution": 2.58,
+    "organism": "Pseudomonas aeruginosa PAO1",
+    "deposited": "2018-03-23",
+    "released": "2019-02-20",
+    "publication": "pyocin-tail-fiber-2019",
+    "note": "Native structure. The elongated helical trimer rendered on the home page."
+  },
+  {
+    "id": "6CT8",
+    "title": "Selenomethionine N-truncated R2-type pyocin tail fiber",
+    "method": "X-ray diffraction",
+    "resolution": 2.62,
+    "organism": "Pseudomonas aeruginosa PAO1",
+    "deposited": "2018-03-22",
+    "released": "2019-02-20",
+    "publication": "pyocin-tail-fiber-2019",
+    "note": "Selenomethionine derivative used for experimental phasing."
+  },
+  {
+    "id": "4G2R",
+    "title": "AccD6 carboxyltransferase subunit in complex with the inhibitor haloxyfop",
+    "method": "X-ray diffraction",
+    "resolution": 2.28,
+    "organism": "Mycobacterium tuberculosis",
+    "deposited": "2012-07-12",
+    "released": "2014-02-19",
+    "publication": "accd6-2014",
+    "note": "Inhibitor-bound complex defining the active site."
+  },
+  {
+    "id": "4FB8",
+    "title": "Apo acyl-CoA carboxylase (AccD6)",
+    "method": "X-ray diffraction",
+    "resolution": 3.0,
+    "organism": "Mycobacterium tuberculosis",
+    "deposited": "2012-05-22",
+    "released": "2014-02-19",
+    "publication": "accd6-2014",
+    "note": "Unliganded reference state."
+  }
+]

@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <defs>
-    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#3b82f6"/>
-      <stop offset="50%" stop-color="#22c55e"/>
-      <stop offset="100%" stop-color="#f97316"/>
+    <linearGradient id="nc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2b6cf5"/>
+      <stop offset="25%" stop-color="#14a3b8"/>
+      <stop offset="50%" stop-color="#22a34d"/>
+      <stop offset="75%" stop-color="#e09520"/>
+      <stop offset="100%" stop-color="#d63b32"/>
     </linearGradient>
   </defs>
-  <rect width="32" height="32" rx="7" fill="#0c1120"/>
-  <text x="16" y="23" font-family="system-ui,sans-serif" font-size="18" font-weight="900"
-        text-anchor="middle" fill="url(#g)">MS</text>
+  <rect width="32" height="32" rx="7" fill="#0d1117"/>
+  <rect x="11" y="5" width="10" height="22" rx="5" fill="url(#nc)"/>
 </svg>

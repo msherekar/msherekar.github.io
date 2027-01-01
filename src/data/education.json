@@ -1,0 +1,26 @@
+[
+  {
+    "id": "jhu-ms-bioinformatics",
+    "degree": "Master of Science",
+    "field": "Bioinformatics",
+    "school": "Johns Hopkins University",
+    "location": "Baltimore, MD",
+    "year": 2025
+  },
+  {
+    "id": "tamu-mbiotech",
+    "degree": "Master of Biotechnology",
+    "field": "Biotechnology",
+    "school": "Texas A&M University",
+    "location": "College Station, TX",
+    "year": 2010
+  },
+  {
+    "id": "vit-btech",
+    "degree": "Bachelor of Technology",
+    "field": "Biotechnology",
+    "school": "Vellore Institute of Technology",
+    "location": "Vellore, India",
+    "year": 2008
+  }
+]

@@ -1,13 +1,34 @@
 {
   "name": "msherekar-site",
-  "type": "module",
+  "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "check": "astro check",
+    "trace": "node scripts/extract-trace.mjs"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/msherekar/msherekar.github.io.git"
+  },
+  "bugs": {
+    "url": "https://github.com/msherekar/msherekar.github.io/issues"
+  },
+  "homepage": "https://github.com/msherekar/msherekar.github.io#readme",
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.4",
-    "astro": "^7.3.5"
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.3",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/newsreader": "^5.3.0",
+    "astro": "^7.1.6",
+    "sharp": "^0.35.3"
+  },
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "typescript": "^6.0.3"
   }
 }

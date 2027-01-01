@@ -1,0 +1,53 @@
+---
+/**
+ * A rule made of the featured protein's own sequence, each residue tinted by
+ * its Kyte-Doolittle hydropathy. Decorative to a reader, but the colours are
+ * real measurements — hydrophilic residues sit at the blue end, hydrophobic at
+ * the red end, on the same five stops the whole site is built from.
+ */
+import { sequenceSlice, hydropathyBand } from '../lib/sequence';
+
+interface Props {
+  /** Character count; long enough to run past the viewport edge. */
+  length?: number;
+  /** Where to start in the sequence, so repeated dividers differ. */
+  offset?: number;
+}
+
+const { length = 260, offset = 0 } = Astro.props;
+const residues = [...sequenceSlice(length, offset)];
+---
+
+<div class="sequence-divider" aria-hidden="true">
+  <p class="strip">
+    {residues.map((residue) => <span class={`b${hydropathyBand(residue)}`}>{residue}</span>)}
+  </p>
+</div>
+
+<style>
+  .sequence-divider {
+    overflow: hidden;
+    user-select: none;
+    padding-block: var(--space-s);
+    /* Fade out at both edges so the strip reads as texture, not as content. */
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  .strip {
+    display: flex;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0.5;
+  }
+
+  .b0 { color: var(--spec-n); }
+  .b1 { color: var(--spec-1); }
+  .b2 { color: var(--spec-2); }
+  .b3 { color: var(--spec-3); }
+  .b4 { color: var(--spec-c); }
+</style>

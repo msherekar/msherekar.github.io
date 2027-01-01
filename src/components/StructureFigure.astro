@@ -1,0 +1,344 @@
+---
+/**
+ * The featured structure: PDB 6CU2, the R2-type pyocin tail fiber, rendered as
+ * a Cα trace of the biological trimer.
+ *
+ * The SVG below is the real thing, computed at build time — it is what visitors
+ * see with JavaScript disabled or reduced motion requested. When neither applies,
+ * a canvas takes over and rotates it.
+ *
+ * The chain runs N-terminus at the top to C-terminus at the bottom (Pearson r of
+ * residue index against the long axis is -0.96), so the vertical N→C spectrum
+ * gradient is describing the molecule's actual architecture, not decorating it.
+ */
+import trace from '../data/structure-trace.json';
+import { chainPath, type Trace, type ViewBox } from '../lib/structure';
+
+const data = trace as Trace;
+const view: ViewBox = { width: 360, height: 1000 };
+
+// Resting angle chosen to show the fibre's width rather than edge-on.
+const RESTING_ANGLE = 28;
+
+const paths = data.chains.map((chain) => chainPath(chain, RESTING_ANGLE, view));
+---
+
+<figure class="structure">
+  <div class="stage">
+    <svg
+      class="trace"
+      viewBox={`0 0 ${view.width} ${view.height}`}
+      role="img"
+      aria-labelledby="structure-caption"
+      preserveAspectRatio="xMidYMid meet"
+    >
+      <defs>
+        <linearGradient id="nc-spectrum" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--spec-n)"></stop>
+          <stop offset="25%" stop-color="var(--spec-1)"></stop>
+          <stop offset="50%" stop-color="var(--spec-2)"></stop>
+          <stop offset="75%" stop-color="var(--spec-3)"></stop>
+          <stop offset="100%" stop-color="var(--spec-c)"></stop>
+        </linearGradient>
+      </defs>
+
+      {
+        paths.map((d, i) => (
+          <path
+            d={d}
+            fill="none"
+            stroke="url(#nc-spectrum)"
+            stroke-width="5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            opacity={i === 0 ? 1 : 0.42}
+          />
+        ))
+      }
+    </svg>
+
+    <canvas class="live" id="structure-canvas" aria-hidden="true" hidden></canvas>
+  </div>
+
+  <figcaption id="structure-caption">
+    <span class="accession">PDB {data.pdbId}</span>
+    <span class="detail">
+      {data.title} — Cα trace of the biological trimer, {data.resolution} Å, coloured
+      N-terminus to C-terminus. Solved and deposited during my structural biology
+      years.
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .structure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+
+  .stage {
+    position: relative;
+    aspect-ratio: 360 / 1000;
+    max-height: min(72vh, 620px);
+    margin-inline: auto;
+    width: 100%;
+  }
+
+  .trace,
+  .live {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .trace {
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.14));
+  }
+
+  :global(:root[data-theme='dark']) .trace {
+    filter: drop-shadow(0 6px 22px rgba(0, 0, 0, 0.5));
+  }
+
+  .live[hidden] {
+    display: none;
+  }
+
+  /* Once the canvas is live the SVG steps aside, but stays in the DOM as the
+     accessible image and as the fallback if the canvas context is ever lost. */
+  .stage.is-live .trace {
+    visibility: hidden;
+  }
+
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    max-width: 34ch;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .accession {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+  }
+
+  .detail {
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    text-wrap: pretty;
+  }
+
+  @media (max-width: 46rem) {
+    .stage {
+      max-height: 46vh;
+    }
+  }
+</style>
+
+<script>
+  import trace from '../data/structure-trace.json';
+  import { project, ssWeight, SPECTRUM_VARS, type Trace, type ViewBox } from '../lib/structure';
+
+  const data = trace as Trace;
+  const canvas = document.getElementById('structure-canvas') as HTMLCanvasElement | null;
+  const stage = canvas?.parentElement;
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (canvas && stage && !reduced.matches) {
+    const ctx = canvas.getContext('2d');
+
+    if (ctx) {
+      const view: ViewBox = { width: 360, height: 1000 };
+      let colors: string[] = [];
+      let running = false;
+      let frame = 0;
+      let angle = 28;
+      let last = 0;
+
+      const readColors = () => {
+        const styles = getComputedStyle(document.documentElement);
+        colors = SPECTRUM_VARS.map((name) => styles.getPropertyValue(name).trim() || '#888');
+      };
+
+      /** Colour for a residue at fraction t along the chain. */
+      const colorAt = (t: number) => {
+        const span = 1 / (colors.length - 1);
+        const i = Math.min(colors.length - 2, Math.floor(t / span));
+        // Nearest stop is enough at this stroke width, and avoids per-segment
+        // colour interpolation in the hot loop.
+        return t - i * span > span / 2 ? colors[i + 1] : colors[i];
+      };
+
+      /** Returns false when the element has no laid-out size yet. */
+      const resize = () => {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) return false;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        return true;
+      };
+
+      const draw = () => {
+        const scaleX = canvas.width / view.width;
+        const scaleY = canvas.height / view.height;
+        const s = Math.min(scaleX, scaleY);
+        const offsetX = (canvas.width - view.width * s) / 2;
+        const offsetY = (canvas.height - view.height * s) / 2;
+
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.setTransform(s, 0, 0, s, offsetX, offsetY);
+
+        const rad = (angle * Math.PI) / 180;
+        const cos = Math.cos(rad);
+        const sin = Math.sin(rad);
+
+        // Collect every segment so they can be drawn far-to-near; without this
+        // the three protomers overlap in the wrong order as they rotate.
+        const segments: {
+          x1: number;
+          y1: number;
+          x2: number;
+          y2: number;
+          z: number;
+          color: string;
+          width: number;
+        }[] = [];
+
+        for (const chain of data.chains) {
+          let prev = project(chain[0], cos, sin, view);
+          for (let i = 1; i < chain.length; i++) {
+            const cur = project(chain[i], cos, sin, view);
+            const t = i / (chain.length - 1);
+            segments.push({
+              x1: prev.x,
+              y1: prev.y,
+              x2: cur.x,
+              y2: cur.y,
+              z: (prev.z + cur.z) / 2,
+              color: colorAt(t),
+              width: 5 * ssWeight(data.ss[i] ?? 'C'),
+            });
+            prev = cur;
+          }
+        }
+
+        segments.sort((a, b) => a.z - b.z);
+
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        for (const seg of segments) {
+          // Depth cue: nearer strands are more opaque and slightly heavier.
+          const depth = (seg.z + 1) / 2;
+          ctx.globalAlpha = 0.3 + depth * 0.7;
+          ctx.strokeStyle = seg.color;
+          ctx.lineWidth = seg.width * (0.72 + depth * 0.5);
+          ctx.beginPath();
+          ctx.moveTo(seg.x1, seg.y1);
+          ctx.lineTo(seg.x2, seg.y2);
+          ctx.stroke();
+        }
+
+        ctx.globalAlpha = 1;
+      };
+
+      const tick = (now: number) => {
+        if (!running) return;
+        const dt = last ? Math.min(now - last, 64) : 16;
+        last = now;
+        angle = (angle + dt * 0.0085) % 360;
+        draw();
+        frame = requestAnimationFrame(tick);
+      };
+
+      const start = () => {
+        if (running) return;
+        running = true;
+        last = 0;
+        frame = requestAnimationFrame(tick);
+      };
+
+      const stop = () => {
+        running = false;
+        cancelAnimationFrame(frame);
+      };
+
+      readColors();
+
+      // The canvas must be visible before it can be measured — sizing it while
+      // still `hidden` yields a 0x0 backing store and draws nothing.
+      canvas.hidden = false;
+
+      if (!resize()) {
+        // No layout size available; leave the static SVG in place.
+        canvas.hidden = true;
+      } else {
+        stage.classList.add('is-live');
+        draw();
+
+        // Only animate while the figure is actually on screen.
+        if ('IntersectionObserver' in window) {
+          new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) entry.isIntersecting ? start() : stop();
+            },
+            { threshold: 0.05 },
+          ).observe(canvas);
+        } else {
+          start();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+          document.hidden ? stop() : start();
+        });
+
+        // Tracks the element rather than the window, so it also survives
+        // font loading and container reflow, not just viewport resizes.
+        if (typeof ResizeObserver === 'function') {
+          let pending = 0;
+          new ResizeObserver(() => {
+            cancelAnimationFrame(pending);
+            pending = requestAnimationFrame(() => {
+              if (resize()) draw();
+            });
+          }).observe(canvas);
+        } else {
+          window.addEventListener('resize', () => {
+            if (resize()) draw();
+          });
+        }
+      }
+
+      // Follow theme changes, whether from the toggle or the OS.
+      new MutationObserver(() => {
+        readColors();
+        draw();
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        readColors();
+        draw();
+      });
+
+      // If the visitor turns reduced motion on mid-visit, hand back to the SVG.
+      reduced.addEventListener('change', (e) => {
+        if (e.matches) {
+          stop();
+          canvas.hidden = true;
+          stage.classList.remove('is-live');
+        }
+      });
+    }
+  }
+</script>

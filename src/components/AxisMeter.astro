@@ -1,0 +1,74 @@
+---
+/**
+ * Where a piece of work sits on the single axis this site organises everything
+ * around: 0 is entirely at the bench, 100 is entirely at the keyboard.
+ *
+ * One axis rather than unrelated category tags, so the breadth is legible at a
+ * glance instead of being asserted in prose.
+ */
+interface Props {
+  value: number;
+  showLabels?: boolean;
+}
+
+const { value, showLabels = false } = Astro.props;
+
+const label =
+  value <= 25
+    ? 'Bench work'
+    : value >= 75
+      ? 'Computational'
+      : 'Bench and computation';
+---
+
+<div class="meter" role="img" aria-label={`${label} — ${value} of 100 on the wet lab to computation axis`}>
+  {showLabels && <span class="cap mono">Wet lab</span>}
+  <div class="track">
+    <span class="dot" style={`left: ${value}%`}></span>
+  </div>
+  {showLabels && <span class="cap mono">Compute</span>}
+</div>
+
+<style>
+  .meter {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .track {
+    position: relative;
+    flex: 1;
+    height: 3px;
+    border-radius: 2px;
+    /* Warm at the bench end, cool at the compute end — the two ends of the
+       same spectrum the structure is coloured with. */
+    background: linear-gradient(
+      90deg,
+      var(--spec-c) 0%,
+      var(--spec-3) 28%,
+      var(--spec-2) 52%,
+      var(--spec-1) 76%,
+      var(--spec-n) 100%
+    );
+    opacity: 0.5;
+  }
+
+  .dot {
+    position: absolute;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 2px solid var(--bg);
+    transform: translate(-50%, -50%);
+  }
+
+  .cap {
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+</style>

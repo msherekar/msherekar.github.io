@@ -1,242 +1,336 @@
 ---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import SequenceDivider from '../components/SequenceDivider.astro';
+import portrait from '../assets/portrait.jpg';
+import { site } from '../site';
 
-interface Role {
-  title: string;
-  org: string;
-  location: string;
-  dates: string;
-  desc: string;
-  color: string;
-}
+const positions = await getCollection('positions');
+const education = (await getCollection('education')).sort((a, b) => b.data.year - a.data.year);
 
-const roles: Role[] = [
-  {
-    title: 'AI / Bioinformatics Engineer',
-    org: 'X10e',
-    location: 'Remote',
-    dates: '2024 – Present',
-    desc: 'Applying deep learning to protein engineering and multi-omics analysis. Building custom algorithms and fine-tuning protein language models (ESM-2, ProtTrans) for biological discovery.',
-    color: 'var(--n-color)',
-  },
-  {
-    title: 'ORISE Research Fellow',
-    org: 'U.S. Food and Drug Administration (FDA)',
-    location: 'Silver Spring, MD',
-    dates: '2022 – 2024',
-    desc: 'Computational and wet-lab characterization of biopharmaceutical protein aggregation. Developed bioinformatics pipelines for regulatory science.',
-    color: 'var(--mid-color)',
-  },
-  {
-    title: 'Protein Biochemist / Research Scientist',
-    org: 'Frederick National Laboratory for Cancer Research (FNLCR) — NCI RAS Initiative',
-    location: 'Frederick, MD',
-    dates: '2018 – 2022',
-    desc: 'Structural and biochemical characterization of RAS pathway proteins. First-author J. Biol. Chem. paper demonstrating that NF1 forms a high-affinity dimer (Kd ~20 nM) — a previously unknown oligomeric state. SEC-MALS, X-ray crystallography, SPR, ITC.',
-    color: 'var(--mid-color)',
-  },
-  {
-    title: 'Research Scientist III',
-    org: 'Texas A&M University — Sacchettini Lab',
-    location: 'College Station, TX',
-    dates: '2010 – 2018',
-    desc: 'Protein expression, purification, and crystallography. Deposited structures of M. tuberculosis AccD6 (PDB: 4G2R, 4FB8) and R. aeruginosa pyocin tail fiber (PDB: 6CU2, 6CT8). Drug-target validation for TB therapeutics.',
-    color: 'var(--c-color)',
-  },
-];
+// Reverse chronological — the data file is already newest-first.
+const timeline = positions;
 
-interface Degree {
-  degree: string;
-  field: string;
-  institution: string;
-  year: string;
-  note?: string;
-}
-
-const education: Degree[] = [
-  {
-    degree: 'M.S.',
-    field: 'Bioinformatics',
-    institution: 'Johns Hopkins University',
-    year: '2025',
-    note: 'Advanced Academics Program',
-  },
-  {
-    degree: 'M.Biotech.',
-    field: 'Biotechnology',
-    institution: 'Texas A&M University',
-    year: '2010',
-  },
-  {
-    degree: 'B.Tech.',
-    field: 'Biotechnology',
-    institution: 'VIT University (Vellore Institute of Technology)',
-    year: '2008',
-  },
-];
-
-const skills = {
-  'Protein AI': ['Protein Language Models', 'ESM-2 / ESM-1b', 'AlphaFold2 / ESMFold', 'ProteinMPNN', 'RFDiffusion', 'Fine-tuning (LoRA)', 'Geometric Deep Learning'],
-  'ML & Programming': ['PyTorch', 'Python', 'Scikit-learn', 'NumPy / Pandas', 'Bash / Shell', 'Git', 'Snakemake'],
-  'Structural Biology': ['X-ray Crystallography', 'SEC-MALS', 'FPLC / HPLC', 'SPR', 'ITC', 'Enzyme Kinetics', 'Protein Purification'],
-  'Bioinformatics': ['RNA-seq / DESeq2', 'ATAC-seq', 'Metabolic Modeling (FBA)', 'Multi-omics Integration', 'Variant Analysis'],
-};
+const axisColor = { wet: 'var(--spec-3)', hybrid: 'var(--spec-2)', dry: 'var(--spec-n)' };
 ---
-<Base title="About — Mukul Sherekar" description="Career, education, and skills of Mukul Sherekar — protein biochemist turned AI engineer.">
-  <Header />
-  <main style="position:relative;z-index:1;padding-top:64px;">
-    <div class="container section">
 
-      <!-- Intro -->
-      <div class="about-intro reveal">
-        <div class="about-photo-col">
-          <div class="about-photo-ring">
-            <img src="/images/profile.jpg" alt="Mukul Sherekar" width="260" height="260" loading="lazy" />
-          </div>
-        </div>
-        <div class="about-bio">
-          <span class="section-label">About</span>
-          <h1 class="section-heading">Mukul Sherekar</h1>
-          <p>
-            I have a unique ability to bridge the gap between biological research and artificial intelligence.
-            My journey began with a B.Tech in Biotechnology, continued through
-            <strong>14 years as a protein biochemist</strong> at Texas A&amp;M, the NCI RAS Initiative, and the FDA,
-            and is now focused on applying deep learning to protein engineering and multi-omics problems.
-          </p>
-          <p style="margin-top:0.9rem">
-            I've deposited four X-ray crystal structures in the PDB and published five peer-reviewed papers —
-            including a first-author <em>J. Biol. Chem.</em> paper with Frank McCormick and Dominic Esposito
-            showing that the tumor suppressor NF1 forms a high-affinity dimer.
-            That kind of claim, verified at the bench, is what I now try to make with algorithms.
-          </p>
-          <div style="display:flex;gap:0.8rem;flex-wrap:wrap;margin-top:1.5rem">
-            <a href="/publications" class="btn-primary">Publications</a>
-            <a href="/work" class="btn-outline">Projects</a>
-            <a href="assets/documents/Bioinformatics_07262025.pdf" target="_blank" rel="noopener" class="btn-outline">Download CV</a>
-          </div>
-        </div>
-      </div>
+<Base
+  title="About"
+  description="Fourteen years in protein biochemistry and structural biology at Texas A&M and Frederick National Laboratory, then a master's in bioinformatics and a move into machine learning."
+>
+  <section class="section wrap-narrow">
+    <header class="page-head">
+      <p class="eyebrow">About</p>
+      <h1>The long version</h1>
+    </header>
 
-      <!-- Experience timeline -->
-      <div class="reveal" style="margin-top:4rem">
-        <span class="section-label">Career</span>
-        <h2 class="section-heading">Experience</h2>
-        <div class="timeline">
-          {roles.map(r => (
-            <div class="tl-item">
-              <div class="tl-dot" style={`background:${r.color};box-shadow:0 0 10px ${r.color}55`}></div>
-              <div class="card tl-card">
-                <div class="tl-header">
-                  <div>
-                    <h3>{r.title}</h3>
-                    <p class="tl-org" style={`color:${r.color}`}>{r.org}</p>
-                    <p class="tl-loc">{r.location}</p>
-                  </div>
-                  <span class="tl-date">{r.dates}</span>
-                </div>
-                <p class="tl-desc">{r.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+    <Image
+      class="portrait"
+      src={portrait}
+      alt="Mukul Sherekar"
+      widths={[280, 560, 840]}
+      sizes="(max-width: 40rem) 100vw, 280px"
+      loading="eager"
+    />
 
-      <!-- Education -->
-      <div class="reveal" style="margin-top:4rem">
-        <span class="section-label">Education</span>
-        <h2 class="section-heading">Degrees</h2>
-        <div class="edu-grid">
-          {education.map(e => (
-            <div class="card edu-card">
-              <span class="edu-degree grad-text">{e.degree}</span>
-              <p class="edu-field">{e.field}</p>
-              <p class="edu-inst">{e.institution}</p>
-              <p class="edu-year">{e.year}{e.note ? ` · ${e.note}` : ''}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+    <div class="prose">
+      <p class="lede">
+        I am a protein biochemist who spent fourteen years learning what molecules
+        actually do, and then went back to school to learn how to model them.
+      </p>
 
-      <!-- Skills -->
-      <div class="reveal" style="margin-top:4rem">
-        <span class="section-label">Technical Stack</span>
-        <h2 class="section-heading">Skills</h2>
-        <div class="skills-grid">
-          {Object.entries(skills).map(([cat, items]) => (
-            <div class="card">
-              <h3 class="skill-cat">{cat}</h3>
-              <div class="skill-list">
-                {items.map(s => <span class="skill-item">{s}</span>)}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <p>
+        I started in biotechnology at Vellore Institute of Technology, then came to the
+        United States for a Master of Biotechnology at Texas A&amp;M. I stayed on in
+        James Sacchettini's laboratory doing structural biology — which in practice
+        meant designing constructs, expressing and purifying proteins, growing crystals,
+        collecting data, and refining models. Two of those projects produced structures
+        that are still in the Protein Data Bank: the carboxyltransferase subunit of
+        <em>M. tuberculosis</em> acetyl-CoA carboxylase, apo and inhibitor-bound, and the
+        R2-type pyocin tail fiber, native and selenomethionine.
+      </p>
 
+      <p>
+        The pyocin structure is the one I keep coming back to. R-type pyocins are
+        phage-tail-like particles that <em>Pseudomonas aeruginosa</em> uses to kill its
+        competitors, and they are startlingly strain-specific. The structure showed that
+        the specificity lives in a jellyroll lectin fold at the tip of the fiber — which
+        makes it, in principle, a programmable targeting module. That is the shape you
+        see rotating on the front page of this site.
+      </p>
+
+      <p>
+        From there I moved to the Frederick National Laboratory for Cancer Research,
+        working in protein production and biophysics around the NCI RAS Initiative. The
+        work I am proudest of is the neurofibromin study. NF1 is one of the largest
+        tumour suppressors in the human genome, it is the RasGAP lost in
+        neurofibromatosis type 1, and its basic oligomeric state was still an open
+        question — which is a genuinely awkward thing not to know about a protein people
+        are trying to drug. Analytical ultracentrifugation, small-angle neutron and
+        X-ray scattering, and electron microscopy all pointed the same direction: it is a
+        constitutive high-affinity dimer. That went into <em>JBC</em> in 2020 with
+        Frank McCormick and Dominic Esposito.
+      </p>
+
+      <h2>Why I left the bench</h2>
+
+      <p>
+        Not because it stopped being interesting. Because the questions I most wanted to
+        ask had outgrown the throughput of one person with a pipette. You can characterise
+        a protein carefully over eighteen months, or you can ask what a hundred thousand
+        variants would do — and only one of those is a bench experiment.
+      </p>
+
+      <p>
+        So I did a Master of Science in Bioinformatics at Johns Hopkins, took the
+        algorithms and deep learning coursework seriously, and started building. Since
+        then: a fellowship at the FDA on how class imbalance distorts CNN evaluation in
+        mammography, and now machine learning for gene regulation at X10e. On my own
+        time, protein language models, hybrid neural-mechanistic metabolic models, and an
+        MCP-based analysis environment.
+      </p>
+
+      <h2>What the combination is actually worth</h2>
+
+      <p>
+        There is a version of "wet lab plus dry lab" that is just two lists of skills on
+        one résumé. That is not the claim. The claim is narrower and, I think, more
+        useful: I know what it costs to get a protein to behave, so I know which
+        assumptions in a model are safe and which are quietly doing all the work. I know
+        what a purification looks like when it is lying to you, which is roughly the same
+        instinct as knowing when a validation metric is. And I know what a prediction has
+        to be — how confident, how specific, about what property — before anyone would
+        actually spend three months at a bench testing it.
+      </p>
+
+      <p>
+        That last one is the part I find most people miss. A model that ranks variants
+        beautifully but cannot tell you which single construct to build has not yet
+        helped anybody.
+      </p>
     </div>
-  </main>
-  <Footer />
+  </section>
+
+  <SequenceDivider length={300} offset={205} />
+
+  <!-- ═══════════ TIMELINE ═══════════ -->
+  <section class="section wrap-narrow">
+    <h2 class="section-title">Where I have worked</h2>
+
+    <ol class="timeline">
+      {
+        timeline.map((item) => (
+          <li class="entry reveal">
+            <span class="marker" style={`--marker: ${axisColor[item.data.axis]}`} aria-hidden="true" />
+            <div class="entry-body">
+              <div class="entry-head">
+                <h3>{item.data.role}</h3>
+                <span class="mono dates">
+                  {item.data.start === item.data.end
+                    ? item.data.start
+                    : `${item.data.start}–${item.data.end}`}
+                </span>
+              </div>
+              <p class="org">
+                {item.data.org}
+                {item.data.orgNote && <span class="org-note"> · {item.data.orgNote}</span>}
+              </p>
+              <p class="desc">{item.data.description}</p>
+              {item.data.highlights.length > 0 && (
+                <ul class="highlights">
+                  {item.data.highlights.map((h) => (
+                    <li>{h}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- ═══════════ EDUCATION ═══════════ -->
+  <section class="section wrap-narrow">
+    <h2 class="section-title">Education</h2>
+
+    <ul class="education">
+      {
+        education.map((e) => (
+          <li>
+            <div>
+              <p class="degree">
+                {e.data.degree}, {e.data.field}
+              </p>
+              <p class="school">
+                {e.data.school} · {e.data.location}
+              </p>
+            </div>
+            <span class="mono">{e.data.year}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="cv-row">
+      <a class="btn" href={site.cv}>Full résumé (PDF)</a>
+      <a class="btn" href="/contact">Get in touch</a>
+    </div>
+  </section>
 </Base>
 
 <style>
-  /* About intro */
-  .about-intro { display: flex; gap: 3.5rem; align-items: flex-start; }
-  .about-photo-col { flex-shrink: 0; }
-  .about-photo-ring {
-    width: 200px; height: 200px; border-radius: 50%; padding: 3px;
-    background: var(--grad-nc-full);
-    box-shadow: 0 0 50px rgba(59,130,246,0.15);
+  .page-head {
+    margin-block-end: var(--space-m);
   }
-  .about-photo-ring img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-  .about-bio p { color: var(--text-2); line-height: 1.8; font-size: 1rem; }
-  .about-bio strong { color: var(--text); }
 
-  /* Timeline */
-  .timeline { position: relative; padding-left: 2rem; }
-  .timeline::before {
-    content: ''; position: absolute; left: 7px; top: 0; bottom: 0; width: 2px; border-radius: 2px;
-    background: linear-gradient(to bottom, var(--n-color), var(--mid-color), var(--c-color), var(--text-3));
+  h1 {
+    font-size: var(--step-4);
+    margin-block-start: var(--space-2xs);
   }
-  .tl-item { position: relative; margin-bottom: 1.4rem; }
-  .tl-dot {
-    position: absolute; left: -2rem; top: 1.5rem;
-    width: 16px; height: 16px; border-radius: 50%;
-    border: 3px solid var(--bg); z-index: 1;
+
+  .portrait {
+    width: 280px;
+    height: auto;
+    border-radius: var(--radius-l);
+    float: right;
+    margin: 0.4rem 0 var(--space-m) var(--space-m);
+    shape-outside: inset(0 round var(--radius-l));
   }
-  .tl-card { flex: 1; }
-  .tl-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
-  .tl-header h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.15rem; }
-  .tl-org { font-size: 0.88rem; font-weight: 600; margin-bottom: 0.1rem; }
-  .tl-loc { font-size: 0.8rem; color: var(--text-3); }
-  .tl-date { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text-3); white-space: nowrap; }
-  .tl-desc { font-size: 0.88rem; color: var(--text-2); line-height: 1.65; }
 
-  /* Education */
-  .edu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-  .edu-card { text-align: center; }
-  .edu-degree { font-size: 1.8rem; font-weight: 900; display: block; margin-bottom: 0.3rem; }
-  .edu-field { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.2rem; }
-  .edu-inst { font-size: 0.82rem; color: var(--text-2); margin-bottom: 0.15rem; }
-  .edu-year { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-3); }
-
-  /* Skills */
-  .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  .skill-cat { font-size: 0.88rem; font-weight: 700; color: var(--mid-color); margin-bottom: 0.9rem; }
-  .skill-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .skill-item {
-    padding: 0.3rem 0.7rem; border-radius: var(--radius-sm);
-    font-size: 0.78rem; font-weight: 500; color: var(--text-2);
-    background: rgba(148,163,184,0.06); border: 1px solid var(--border);
-    transition: all 0.2s;
+  @media (max-width: 40rem) {
+    .portrait {
+      float: none;
+      width: 100%;
+      margin: 0 0 var(--space-m);
+    }
   }
-  .skill-item:hover { border-color: rgba(59,130,246,0.3); color: var(--text); background: rgba(59,130,246,0.06); }
 
-  @media (max-width: 768px) {
-    .about-intro { flex-direction: column; gap: 2rem; }
-    .about-photo-ring { width: 160px; height: 160px; }
-    .edu-grid { grid-template-columns: 1fr; }
-    .skills-grid { grid-template-columns: 1fr; }
+  .section-title {
+    font-size: var(--step-2);
+    margin-block-end: var(--space-m);
+    padding-block-end: var(--space-xs);
+    border-block-end: 1px solid var(--rule-soft);
+  }
+
+  /* ── Timeline ── */
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: var(--space-s);
+    padding-block-end: var(--space-l);
+  }
+
+  /* Continuous rail behind the markers, stopping at the last entry. */
+  .entry:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 0.32rem;
+    top: 1.4rem;
+    bottom: 0;
+    width: 1px;
+    background: var(--rule);
+  }
+
+  .marker {
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-block-start: 0.45rem;
+    border-radius: 50%;
+    background: var(--marker);
+    box-shadow: 0 0 0 3px var(--bg);
+    z-index: 1;
+  }
+
+  .entry-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-s);
+    flex-wrap: wrap;
+  }
+
+  .entry h3 {
+    font-size: var(--step-1);
+  }
+
+  .dates {
+    flex: none;
+  }
+
+  .org {
+    margin-block-start: 0.15rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .org-note {
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  .desc {
+    margin-block-start: 0.5rem;
+    color: var(--ink-soft);
+    font-size: var(--step--1);
+    line-height: 1.65;
+  }
+
+  .highlights {
+    margin-block-start: 0.6rem;
+    padding-inline-start: 1.1rem;
+    color: var(--ink-muted);
+    font-size: 0.84rem;
+    line-height: 1.6;
+  }
+
+  .highlights li + li {
+    margin-block-start: 0.25rem;
+  }
+
+  /* ── Education ── */
+  .education {
+    list-style: none;
+    margin: 0 0 var(--space-l);
+    padding: 0;
+  }
+
+  .education li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-block: var(--space-s);
+    border-block-end: 1px solid var(--rule-soft);
+  }
+
+  .education li:first-child {
+    border-block-start: 1px solid var(--rule-soft);
+  }
+
+  .degree {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+  }
+
+  .school {
+    margin-block-start: 0.1rem;
+    font-size: var(--step--1);
+    color: var(--ink-muted);
+  }
+
+  .cv-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
   }
 </style>

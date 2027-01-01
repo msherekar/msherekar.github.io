@@ -1,17 +1,64 @@
 ---
 import Base from '../layouts/Base.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
+import { sequenceSlice, hydropathyBand } from '../lib/sequence';
+
+// A short stretch of the tail fiber sequence, standing in for a lost fragment.
+const fragment = [...sequenceSlice(24, 118)];
 ---
-<Base title="404 — Mukul Sherekar">
-  <Header />
-  <main style="position:relative;z-index:1;padding-top:64px;min-height:70vh;display:flex;align-items:center">
-    <div class="container" style="text-align:center;padding-top:4rem;padding-bottom:4rem">
-      <p style="font-family:'JetBrains Mono',monospace;font-size:5rem;font-weight:900;line-height:1;background:var(--grad-nc-full);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">404</p>
-      <h1 style="font-size:1.5rem;margin:1rem 0 0.5rem">Page not found</h1>
-      <p style="color:var(--text-2);margin-bottom:2rem">This residue is not in the structure.</p>
-      <a href="/" class="btn-primary">Back to home</a>
+
+<Base title="Not found" description="That page does not exist.">
+  <section class="section wrap-narrow center">
+    <p class="fragment" aria-hidden="true">
+      {fragment.map((residue) => <span class={`b${hydropathyBand(residue)}`}>{residue}</span>)}
+    </p>
+
+    <h1>404</h1>
+    <p class="lede">
+      No density here. This page either never existed or has been refolded into
+      something else.
+    </p>
+
+    <div class="actions">
+      <a class="btn btn-solid" href="/">Home</a>
+      <a class="btn" href="/work">Work</a>
+      <a class="btn" href="/publications">Publications</a>
     </div>
-  </main>
-  <Footer />
+  </section>
 </Base>
+
+<style>
+  .center {
+    text-align: center;
+    padding-block: var(--space-3xl);
+  }
+
+  .fragment {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    opacity: 0.55;
+    margin-block-end: var(--space-m);
+  }
+
+  h1 {
+    font-size: var(--step-5);
+  }
+
+  .lede {
+    margin-block: var(--space-s) var(--space-l);
+    margin-inline: auto;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    justify-content: center;
+  }
+
+  .b0 { color: var(--spec-n); }
+  .b1 { color: var(--spec-1); }
+  .b2 { color: var(--spec-2); }
+  .b3 { color: var(--spec-3); }
+  .b4 { color: var(--spec-c); }
+</style>
